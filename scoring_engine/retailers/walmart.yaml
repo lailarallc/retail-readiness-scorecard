@@ -5,7 +5,7 @@ otif_penalty: "3% of COGS on non-compliant cases"
 otif_confidence: High
 fsma_204_required: true
 gdsn_required: true
-portal: "Item 360 via Retail Link (itemmanager.walmart.com)"
+portal: "Supplier One, reached through Retail Link (itemmanager.walmart.com)"
 notes: >
   Thresholds verified against RetailPath, Zipline Logistics, and Orderful sources.
   FSMA 204 KDE requirement effective August 1, 2025 for all food/beverage shipments.
@@ -33,7 +33,7 @@ dimensions:
           partial: 1
           no: 0
       - id: pd_item360
-        text: "Are your Item 360 / GDSN attributes complete in Retail Link?"
+        text: "Are your Supplier One / GDSN attributes complete in Retail Link?"
         walmart_only: true
         options:
           yes: 2

@@ -11,7 +11,7 @@ export const RETAILERS = {
     ediRequiredSets: ['850', '855', '856', '810', '997', '820', '824'],
     fsma204Required: true,
     gdsnRequired: true,
-    portalName: 'Item 360 via Retail Link',
+    portalName: 'Supplier One, reached through Retail Link',
   },
   costco: {
     id: 'costco',

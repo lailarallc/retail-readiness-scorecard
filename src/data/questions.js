@@ -45,7 +45,7 @@ export const QUESTIONS = [
     retailers: ['walmart', 'costco', 'wholeFoods'],
     order: 2,
     text: {
-      walmart: 'Is your trade item hierarchy fully documented (each unit, inner pack, and case) with accurate dimensions and weights for Item 360?',
+      walmart: 'Is your trade item hierarchy fully documented (each unit, inner pack, and case) with accurate dimensions and weights for Supplier One?',
       costco: 'Is your trade item hierarchy documented (each unit and case) with Costco\'s assigned item number?',
       wholeFoods: 'Is your trade item hierarchy documented, with product spec sheets ready for the Whole Foods supplier portal?',
     },
@@ -64,12 +64,12 @@ export const QUESTIONS = [
     retailers: ['walmart'],
     order: 3,
     text: {
-      walmart: 'Are your Walmart Item 360 attributes complete in Retail Link: images, nutrition, allergens, e-commerce descriptions, and GDSN hierarchy data?',
+      walmart: 'Are your Walmart item attributes complete in Supplier One: images, nutrition, allergens, e-commerce descriptions, and GDSN hierarchy data?',
     },
     options: [
-      { value: 'yes', label: { walmart: 'Yes, Item 360 setup complete and approved' } },
+      { value: 'yes', label: { walmart: 'Yes, Supplier One setup complete and approved' } },
       { value: 'partial', label: { walmart: 'Partial, in progress, some attributes missing' } },
-      { value: 'no', label: { walmart: 'No, Item 360 not started or pending rejection' } },
+      { value: 'no', label: { walmart: 'No, Supplier One not started or pending rejection' } },
     ],
   },
 
@@ -83,7 +83,7 @@ export const QUESTIONS = [
     retailers: ['walmart', 'costco', 'wholeFoods'],
     order: 1,
     text: {
-      walmart: 'Do you have an active 1WorldSync account and GDSN connection to Walmart\'s Item 360 system?',
+      walmart: 'Do you have an active 1WorldSync account and GDSN connection to Walmart?',
       costco: 'Do you have an active 1WorldSync account and GDSN connection to Costco\'s data system?',
       wholeFoods: 'Is your product data uploaded to the Whole Foods Supplier Portal, or do you have an active 1WorldSync account for syndication?',
     },
@@ -199,7 +199,7 @@ export const QUESTIONS = [
     retailers: ['walmart', 'costco', 'wholeFoods'],
     order: 1,
     text: {
-      walmart: 'Does your delivery performance meet the Walmart OTIF targets that apply to you: on-time (90% arrival by MABD if prepaid, or 98% ready for pickup if collect) and 95% in-full per category?',
+      walmart: 'Does your delivery performance meet the Walmart OTIF targets that apply to you: on-time (90% arrival by MABD if prepaid, or 98% ready for pickup if collect) and 95% in-full per category? Check which unit your own report counts: units shipped and complete orders can give very different rates.',
       costco: 'Do you have a consistent documented history of on-time delivery within appointment windows, and can you produce that history for a Costco buyer?',
       wholeFoods: 'Do you actively track your on-time delivery performance, and do you have documented history you can share with a Whole Foods buyer?',
     },

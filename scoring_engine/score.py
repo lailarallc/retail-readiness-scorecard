@@ -124,10 +124,10 @@ def score_product_data(answers, retailer):
     if retailer == 'walmart':
         earned += graded(answers, 'pd_item360', 2)
         if answers.get('pd_item360') == 'no':
-            findings.append('Item 360 / GDSN attributes incomplete — Walmart item setup will be rejected.')
+            findings.append('Supplier One / GDSN attributes incomplete — Walmart item setup will be rejected.')
 
     numeric = js_round((earned / max_pts) * 100)
-    # Item 360 incomplete blocks item setup at Walmart — never let it read Green.
+    # Supplier One incomplete blocks item setup at Walmart — never let it read Green.
     status = cap_at_yellow(to_status(numeric),
                            retailer == 'walmart' and answers.get('pd_item360') == 'no')
     return {'status': status, 'numeric': numeric, 'findings': findings,

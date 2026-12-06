@@ -95,12 +95,12 @@ function scoreProductData(answers, retailer) {
 
   if (retailer === 'walmart') {
     earned += a.pd_item360 === 'yes' ? 2 : a.pd_item360 === 'partial' ? 1 : 0;
-    if (a.pd_item360 === 'partial') findings.push('Item 360 attributes in progress: some fields missing; item setup not yet approvable.');
-    if (a.pd_item360 === 'no') findings.push('Item 360 / GDSN attributes incomplete. Walmart item setup will be rejected.');
+    if (a.pd_item360 === 'partial') findings.push('Supplier One attributes in progress: some fields missing; item setup not yet approvable.');
+    if (a.pd_item360 === 'no') findings.push('Supplier One / GDSN attributes incomplete. Walmart item setup will be rejected.');
   }
 
   const numeric = Math.round((earned / maxPoints) * 100);
-  // Item 360 incomplete blocks item setup at Walmart — never let it read Green.
+  // Supplier One incomplete blocks item setup at Walmart — never let it read Green.
   const status = capAtYellow(toStatus(numeric), retailer === 'walmart' && a.pd_item360 === 'no');
   return {
     status,
