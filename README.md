@@ -93,4 +93,4 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-Built by [Lailara LLC](https://lailarallc.com) — decision frameworks and operational tooling for specialty food brands scaling into national retail.
+Built by [Lailara LLC](https://lailarallc.com): data and process hygiene for data operations, AI auditing and training, and business intelligence.
