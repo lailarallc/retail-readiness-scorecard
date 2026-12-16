@@ -100,3 +100,21 @@ work.
 **Next:** Nothing open in this repo. After any future scorecard release, re-copy `dist/retail-readiness-scorecard.html` to `lailara-website/site/public/tools/` — nothing syncs it (tracked as Later #14 in the-question-engine). Blog post `retail-readiness-scorecard-cpg` still quotes Walmart 98% (Later #4 there).
 
 ---
+
+---
+
+## 2026-12-16 — /improve batch pass (worktree, not merged)
+
+**Branch / worktree:** `claude/improve-2026-12-16` at `C:\Users\mssha\projects\published\retail-readiness-scorecard-improve-2026-12-16`. Local commits only: not pushed, not merged, not deployed.
+
+**Did:** Client mode now returns a Data Readiness Report (exit 3) for non-string answer/retailer values, top-level non-object JSON, truncated JSON and non-UTF-8 files instead of a traceback. `npm audit fix` took the lockfile from 8 vulnerabilities to 0 (vite 7.3.8, vitest 4.1.12, dompurify 3.5.1). README and package.json drift fixed. Code review (report-only) found 4 P3 + 1 pre-existing; 3 fixed, 1 acknowledged (keep `_retailer_label`), pre-existing parse-error crash fixed too.
+
+**State:** 59/59 vitest, 3/3 parity, 29/29 client-mode pass. Build + offline check pass. Tracked dist/ deliberately not rebuilt (DECISIONS 2026-12-16).
+
+**Needs you:**
+1. Merge `claude/improve-2026-12-16` (this repo deploys on push to main; the merge is the deploy approval).
+2. Re-copy `.github/workflows/client-mode.yml` from engagement-template: it installs from `MsShawnP/lailara-engagement` and its comment says v0.2.1 while it pins v0.2.2.
+3. After merge: rebuild dist/ at the next release and re-copy to `lailara-website/site/public/tools/` (that repo deploys on push).
+4. Cross-browser PDF check (Chrome/Safari/Firefox/Edge), open since v1.0.
+
+**Next:** Item 1 above.

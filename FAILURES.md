@@ -112,3 +112,17 @@ quarto" or "scope, scrollytelling, decoration"]
 **Status:** Resolved
 
 **Tags:** windows, encoding, utf-8, heredoc, crlf, line-endings, bulk-edit
+
+---
+
+### 2026-12-16 — A rebuilt dist/ on Windows showed a 24-line diff that was all line endings
+
+**Attempted:** `npm run build` in the fresh worktree to check whether the tracked `dist/retail-readiness-scorecard.html` was stale (a 2026-09-23 audit concern).
+
+**Why it didn't work:** `git diff --stat` reported 24 changed lines. `git diff --ignore-cr-at-eol` showed only one: a doubled CR on the `<title>` line, picked up from the CRLF working copy of `src/retail-readiness-scorecard.html` under core.autocrlf=true. The build content was identical; dist/ was not stale.
+
+**What we tried instead:** Compared with `--ignore-cr-at-eol` and restored dist/ with `git restore`. Did not commit a Windows-built dist/ (see DECISIONS 2026-12-16).
+
+**Status:** Resolved
+
+**Tags:** windows, crlf, autocrlf, dist, vite, line-endings

@@ -90,6 +90,22 @@ Each entry:
 - **Scope:** Every release of `dist/retail-readiness-scorecard.html`.
 - **Do not:** Do not treat a green deploy here as "live for prospects". Verify `lailarallc.com/tools/retail-readiness-scorecard.html` contains the change. Before copying, confirm lailara-website has nothing else undeployed (last successful deploy SHA = HEAD), and keep the `scorecard-request-pdf` / `scorecard-proceed-pdf` postMessage contract intact.
 
+### 2026-12-16 — Client-mode preflight blocks on any unscorable answer file; it never raises
+- **Why:** The 2026-09-23 audit found `client_mode.py` raised TypeError on a list/object answer value. Code review (2026-12-16) found the same crash class on a non-string retailer, a top-level JSON array/scalar, truncated JSON and non-UTF-8 bytes.
+- **Scope:** Every input-shape check in `client_mode.py`: `_read_input` (decode, JSON parse, top-level object), `preflight_answers` (retailer value, each answer value, completeness walk, final answer filter) and `_client_block` (retailer label on the blocked path).
+- **Do not:** Do not add an input check that does a set/dict lookup or `html.escape` on a raw JSON value without first checking it is a `str`. Each of the surfaces listed above must turn a bad value into a `pf.errors` entry (exit 3, Data Readiness Report), never a traceback.
+
+### 2026-12-16 — Lockfile security bumps don't carry a rebuilt dist/ from Windows
+- **Why:** `npm audit fix` (a6b6d3b) changes the bundled dompurify, so a rebuild changes `dist/retail-readiness-scorecard.html`. Built on this machine (core.autocrlf=true), the output picks up a stray CR on the `<title>` line, so the commit would carry line-ending churn. The Pages deploy builds fresh from the lockfile on push, so the deployed site gets the fix either way.
+- **Scope:** `dist/retail-readiness-scorecard.html` (the only tracked build file) and its hand copy in `lailara-website/site/public/tools/`.
+- **Do not:** Do not treat the tracked dist/ as current after a dependency-only change. Rebuild it at the next release (CI or an LF checkout) and re-copy it to lailara-website per the 2026-09-24 entry.
+
+### 2026-12-16 — Safe defaults taken for the owner in the /improve batch (no question asked)
+- **client-mode.yml left unedited.** It still installs from `MsShawnP/lailara-engagement` and its header comment says v0.2.1 while it pins v0.2.2. It is a copy of engagement-template's workflow, which is being fixed at the source this wave. Logged under Needs you as "re-copy from engagement-template".
+- **No push, merge or deploy.** Branch `claude/improve-2026-12-16` stays local; this repo deploys on push to main.
+- **Cross-browser PDF check not run.** It needs real Safari/Firefox/Edge sessions; left open in PLAN.md.
+- **_retailer_label kept as a helper.** Review flagged it as single-use (P3, advisory). It is called by real code on the blocked path and keeps the hash-safety comment in one place; inlining buys nothing.
+
 ## Writing & Voice
 
 [Voice, style, terminology decisions specific to this project]

@@ -5,6 +5,32 @@ session. For session-by-session state, see HANDOFF.md.
 
 ---
 
+## Current arc: Improvement pass (2026-12-16)
+
+**Goal:** Improvement pass: client-mode input hardening, dependency security bump, README drift.
+
+**Why this arc, why now:** Scheduled /improve batch, 2026-12-16 (last audit 2026-09-23, next review was 2026-12-22). No owner interview (batch run); open items from the 2026-09-23 audit count as owner concerns. Audit found: client_mode.py crashed on non-string JSON values; README named the wrong PDF filename, called dist/ gitignored and listed client-mode tests in the wrong place; npm audit reported 8 vulnerabilities (1 critical, vite dev server; 1 high in jspdf's bundled dompurify). Scoring engine, JS/Python parity, fonts (usWeightClass 400/600/700 match @font-face) and secrets are clean.
+
+**Tasks:**
+- [x] Client mode blocks, never raises, on non-string answers/retailer (454b83b)
+- [x] npm audit fix, lockfile only, 0 vulnerabilities after (a6b6d3b)
+- [x] README: PDF filename, tracked dist, Python test commands (cca0f9e)
+- [x] package.json repository/bugs/homepage -> lailarallc org (f6275e5)
+- [x] Code review follow-ups: name the cause for non-object/unparseable answer files (d2b46f0); stronger assertions + type annotations (45e1e09)
+
+**Out of scope:**
+- Cross-browser PDF check (Chrome/Safari/Firefox/Edge): needs real browsers; still open from v1.0.
+- Rebuilding the tracked dist/ and re-copying it to lailara-website: do at the next release from CI or an LF checkout (DECISIONS 2026-12-16).
+- client-mode.yml stale repo URL / version comment: re-copy from engagement-template (owner, Needs you).
+- `--json` stdout for client mode (agent-native gap from review; pre-existing, no current caller).
+
+**Definition of done:**
+- [x] Every answer-file shape in DECISIONS 2026-12-16 yields status "blocked" + a Data Readiness Report: 29/29 test_client_mode.py pass, 15 new cases.
+- [x] `npm audit` reports 0 vulnerabilities; 59/59 vitest and `npm run build` + offline check pass on the new lockfile.
+- [x] README PDF filename matches src/ui/pdf.js; dist line matches `git ls-files dist`.
+
+---
+
 ## Goal
 
 Build and ship a fully functional single-file HTML retail readiness scorecard tool — offline, branded, PDF-exportable — covering Walmart, Costco, and Whole Foods.
@@ -178,3 +204,10 @@ exactly. All real issues are in the presentation layer.
 - **Top concerns:** Local clone is parked on the already-merged client-mode-2026-08 branch with local main 13 commits behind origin/main, and HANDOFF/PLAN never recorded the Aug client-mode/parity/CI work (last review's 2026-08-30 date is overdue; cross-browser PDF check still open since May). client_mode.py preflight crashes with TypeError on non-string JSON values (list/dict) instead of producing a Data Readiness Report. README drifts from code (PDF filename, dist "gitignored" but tracked and stale since 2026-07-31). Scoring engine, JS/Python parity, and security are clean; 59 vitest + 3 parity + 14 client-mode tests pass.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-12-22
+
+### 2026-12-16 — Improvement pass
+- **Trigger:** Scheduled review (/improve batch, wave 3).
+- **What was reviewed:** client_mode.py + tests, scoring engines (parity locked by CI), README, package.json/lockfile, workflows, fonts, git history secrets (gitleaks: 0 in 67 commits and tree), ce-code-review (report-only; 4 reviewer lenses).
+- **What was fixed:** client-mode crash on non-string values and non-object/unparseable answer files (now blocked reports); npm audit fix (8 -> 0 vulnerabilities); README drift; package.json URLs; review follow-ups. Tests 59 vitest + 3 parity + 14 client-mode -> 59 + 3 + 29.
+- **Deferred:** cross-browser PDF check; dist/ rebuild + lailara-website re-copy at next release; client-mode.yml re-copy (owner); client-mode `--json` output.
+- **Next review:** 2027-01-13.
