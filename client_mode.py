@@ -102,6 +102,17 @@ class Preflight:
         return "warnings" if self.warnings else "clean"
 
 
+def _valid_answer(val) -> bool:
+    return isinstance(val, str) and val in VALID_ANSWERS
+
+
+def _retailer_label(retailer) -> str:
+    # The retailer can be any JSON value on the blocked path; never hash a list/dict.
+    if isinstance(retailer, str):
+        return RETAILER_NAMES.get(retailer, retailer)
+    return "(invalid)" if retailer is not None else "(missing)"
+
+
 def _applicable(retailer: str):
     return [q for q in QUESTION_BANK if retailer in q[2]]
 
@@ -110,7 +121,7 @@ def preflight_answers(retailer, answers) -> Preflight:
     pf = Preflight()
     pf.retailer = retailer
 
-    if retailer not in RETAILER_NAMES:
+    if not isinstance(retailer, str) or retailer not in RETAILER_NAMES:
         pf.errors.append(
             f"`retailer` must be one of walmart / costco / wholeFoods — got {retailer!r}."
         )
@@ -122,9 +133,11 @@ def preflight_answers(retailer, answers) -> Preflight:
     applicable = _applicable(retailer)
     applicable_ids = {q[0] for q in applicable}
 
-    # Invalid values (no silent coercion).
+    # Invalid values (no silent coercion). A non-string JSON value (list, object,
+    # number, null) is invalid too; it must not reach a set lookup, where an
+    # unhashable list/dict would raise TypeError instead of producing a report.
     for qid, val in answers.items():
-        if val not in VALID_ANSWERS:
+        if not _valid_answer(val):
             pf.errors.append(
                 f"`{qid}` = {val!r} is not a valid answer (must be yes / partial / no)."
             )
@@ -149,7 +162,7 @@ def preflight_answers(retailer, answers) -> Preflight:
         tripped = False
         for qid, _dim, _ret, gate_vals in qs:
             val = answers.get(qid)
-            answered = val in VALID_ANSWERS
+            answered = _valid_answer(val)
             if tripped:
                 continue  # dimension already gated upstream — not asked
             if not answered:
@@ -167,7 +180,7 @@ def preflight_answers(retailer, answers) -> Preflight:
                 tripped = True
 
     if not pf.blocked:
-        pf.answers = {q: v for q, v in answers.items() if v in VALID_ANSWERS}
+        pf.answers = {q: v for q, v in answers.items() if _valid_answer(v)}
     return pf
 
 
@@ -257,7 +270,7 @@ def _client_block(config, logo_uri, retailer, *, title, subtitle_html) -> str:
     <div class=ll-client>
       <div><span class=ll-k>Client</span> {esc(config.client_name)}</div>
       <div><span class=ll-k>Engagement</span> {esc(config.engagement_id)}</div>
-      <div><span class=ll-k>Target retailer</span> {esc(RETAILER_NAMES.get(retailer, retailer))}</div>
+      <div><span class=ll-k>Target retailer</span> {esc(_retailer_label(retailer))}</div>
       <div><span class=ll-k>As of</span> {esc(config.as_of_date.isoformat())}</div>
     </div>
     {subtitle_html}
@@ -357,6 +370,8 @@ def _read_input(input_path: str):
     raw = Path(input_path).read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
     data = json.loads(raw.decode("utf-8-sig"))
+    if not isinstance(data, dict):  # top-level array/scalar: block via preflight
+        data = {}
     retailer = data.get("retailer")
     answers = data.get("answers", {})
     ref = InputRef(
