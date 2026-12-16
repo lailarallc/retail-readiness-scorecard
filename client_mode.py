@@ -88,7 +88,7 @@ class Preflight:
     def __init__(self):
         self.errors: list[str] = []      # block -> Data Readiness Report
         self.warnings: list[str] = []    # proceed, disclosed in Data limitations
-        self.retailer: str | None = None
+        self.retailer: object = None     # raw JSON value; a str only once validated
         self.answers: dict[str, str] = {}
 
     @property
@@ -102,11 +102,11 @@ class Preflight:
         return "warnings" if self.warnings else "clean"
 
 
-def _valid_answer(val) -> bool:
+def _valid_answer(val: object) -> bool:
     return isinstance(val, str) and val in VALID_ANSWERS
 
 
-def _retailer_label(retailer) -> str:
+def _retailer_label(retailer: object) -> str:
     # The retailer can be any JSON value on the blocked path; never hash a list/dict.
     if isinstance(retailer, str):
         return RETAILER_NAMES.get(retailer, retailer)

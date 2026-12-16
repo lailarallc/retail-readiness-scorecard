@@ -242,16 +242,20 @@ def test_non_string_answer_value_is_blocked_not_crash(cfg, tmp_path, bad):
     result = client_mode.run(cfg, src, str(tmp_path / "out"))
     assert result["status"] == "blocked"
     html = Path(result["readiness_report"]).read_text(encoding="utf-8")
-    assert "ff_otif_rate" in html
+    assert "ff_otif_rate" in html and "is not a valid answer" in html
 
 
-@pytest.mark.parametrize("bad", [["walmart"], {"name": "walmart"}, 7, None])
-def test_non_string_retailer_is_blocked_not_crash(cfg, tmp_path, bad):
+@pytest.mark.parametrize("bad,label", [
+    (["walmart"], "(invalid)"), ({"name": "walmart"}, "(invalid)"), (7, "(invalid)"),
+    (None, "(missing)"),
+])
+def test_non_string_retailer_is_blocked_not_crash(cfg, tmp_path, bad, label):
     src = _write_answers(tmp_path, bad, _FULL_WALMART)
     result = client_mode.run(cfg, src, str(tmp_path / "out"))
     assert result["status"] == "blocked"
     html = Path(result["readiness_report"]).read_text(encoding="utf-8")
-    assert "retailer" in html.lower()
+    assert "`retailer` must be one of" in html
+    assert label in html                     # header label, never a raw repr
 
 
 @pytest.mark.parametrize("payload,kind", [
