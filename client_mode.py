@@ -369,8 +369,18 @@ def _readiness_report_html(config, retailer, pf: Preflight, provenance: Provenan
 def _read_input(input_path: str):
     raw = Path(input_path).read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
-    data = json.loads(raw.decode("utf-8-sig"))
-    if not isinstance(data, dict):  # top-level array/scalar: block via preflight
+    # A file that can't be decoded, or isn't a JSON object, can't be scored: say
+    # why in the Data Readiness Report instead of raising a traceback.
+    shape_error = None
+    try:
+        data = json.loads(raw.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        data, shape_error = {}, f"The answer file is not valid UTF-8 JSON: {exc}."
+    if shape_error is None and not isinstance(data, dict):
+        shape_error = (
+            "The answer file must be a JSON object with `retailer` and `answers` "
+            f"(see INPUT-SPEC.md); got a top-level {type(data).__name__}."
+        )
         data = {}
     retailer = data.get("retailer")
     answers = data.get("answers", {})
@@ -380,13 +390,17 @@ def _read_input(input_path: str):
         n_rows=len(answers) if isinstance(answers, dict) else 0,
         n_cols=1,
     )
-    return retailer, answers, ref
+    return retailer, answers, ref, shape_error
 
 
 def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False) -> dict:
     config = load_config(config_path)
-    retailer, answers, input_ref = _read_input(input_path)
-    pf = preflight_answers(retailer, answers)
+    retailer, answers, input_ref, shape_error = _read_input(input_path)
+    if shape_error:
+        pf = Preflight()
+        pf.errors.append(shape_error)
+    else:
+        pf = preflight_answers(retailer, answers)
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)

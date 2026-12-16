@@ -254,8 +254,23 @@ def test_non_string_retailer_is_blocked_not_crash(cfg, tmp_path, bad):
     assert "retailer" in html.lower()
 
 
-def test_top_level_json_array_is_blocked_not_crash(cfg, tmp_path):
+@pytest.mark.parametrize("payload,kind", [
+    ('[{"retailer": "walmart"}]', "list"), ("5", "int"), ('"walmart"', "str"), ("null", "NoneType"),
+])
+def test_top_level_non_object_is_blocked_with_reason(cfg, tmp_path, payload, kind):
     p = tmp_path / "answers.json"
-    p.write_text(json.dumps([{"retailer": "walmart"}]), encoding="utf-8")
+    p.write_text(payload, encoding="utf-8")
     result = client_mode.run(cfg, str(p), str(tmp_path / "out"))
     assert result["status"] == "blocked"
+    html = Path(result["readiness_report"]).read_text(encoding="utf-8")
+    assert f"got a top-level {kind}" in html
+
+
+@pytest.mark.parametrize("raw", [b'{"retailer": "walmart", ', b"\xff\xfe\x00garbage"])
+def test_unparseable_answer_file_is_blocked_not_crash(cfg, tmp_path, raw):
+    p = tmp_path / "answers.json"
+    p.write_bytes(raw)
+    result = client_mode.run(cfg, str(p), str(tmp_path / "out"))
+    assert result["status"] == "blocked"
+    html = Path(result["readiness_report"]).read_text(encoding="utf-8")
+    assert "not valid UTF-8 JSON" in html
