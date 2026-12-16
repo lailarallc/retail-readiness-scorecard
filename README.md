@@ -27,7 +27,7 @@ Each dimension scores Red (launch-blocking, < 30%), Yellow (needs work, 30–69%
 
 **Gate questions.** Some answers immediately force a dimension Red regardless of other answers. Whole Foods: a prohibited-ingredient flag or missing GFSI certification locks Compliance to Red. The tool skips follow-up questions in gated dimensions and moves on.
 
-**PDF export.** Branded to the brand's name and retailer. Programmatic vector output — no rasterization. File named `[BrandName]-[Retailer]-Readiness-[MonthYYYY].pdf`.
+**PDF export.** Branded to the brand's name and retailer. Programmatic vector output — no rasterization. File named `retail-readiness-[brand-name].pdf` (lowercased, non-alphanumerics replaced with hyphens).
 
 ## Why it matters
 
@@ -46,7 +46,9 @@ Development and tests:
 
 ```bash
 npm run dev     # Vite dev server with HMR at localhost:5173
-npm test        # Vitest — 59 unit tests (scoring/flow engines + demo golden). Python: pytest scoring_engine/ (JS/Python parity lock + client mode)
+npm test                              # Vitest: 59 unit tests (scoring/flow engines + demo golden)
+python -m pytest scoring_engine/ -v    # JS/Python parity lock (needs node on PATH)
+python -m pytest test_client_mode.py  # client mode (skips unless lailara_engagement is installed)
 ```
 
 ## Tech stack
@@ -74,7 +76,7 @@ src/
   styles/                 CSS — variables, layout, components, progress bar
 scoring_engine/           Python + YAML scoring audit trail (independent of JS build)
 docs/retailer-specs/      Walmart / Costco / Whole Foods spec research
-dist/                     Built output (gitignored, rebuild with npm run build)
+dist/                     Built output; only retail-readiness-scorecard.html is tracked (rebuild with npm run build)
 ```
 
 ### Technical notes
