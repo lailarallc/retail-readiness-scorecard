@@ -88,7 +88,7 @@ class Preflight:
     def __init__(self):
         self.errors: list[str] = []      # block -> Data Readiness Report
         self.warnings: list[str] = []    # proceed, disclosed in Data limitations
-        self.retailer: str | None = None
+        self.retailer: object = None     # raw JSON value; a str only once validated
         self.answers: dict[str, str] = {}
 
     @property
@@ -102,6 +102,17 @@ class Preflight:
         return "warnings" if self.warnings else "clean"
 
 
+def _valid_answer(val: object) -> bool:
+    return isinstance(val, str) and val in VALID_ANSWERS
+
+
+def _retailer_label(retailer: object) -> str:
+    # The retailer can be any JSON value on the blocked path; never hash a list/dict.
+    if isinstance(retailer, str):
+        return RETAILER_NAMES.get(retailer, retailer)
+    return "(invalid)" if retailer is not None else "(missing)"
+
+
 def _applicable(retailer: str):
     return [q for q in QUESTION_BANK if retailer in q[2]]
 
@@ -110,7 +121,7 @@ def preflight_answers(retailer, answers) -> Preflight:
     pf = Preflight()
     pf.retailer = retailer
 
-    if retailer not in RETAILER_NAMES:
+    if not isinstance(retailer, str) or retailer not in RETAILER_NAMES:
         pf.errors.append(
             f"`retailer` must be one of walmart / costco / wholeFoods — got {retailer!r}."
         )
@@ -122,9 +133,11 @@ def preflight_answers(retailer, answers) -> Preflight:
     applicable = _applicable(retailer)
     applicable_ids = {q[0] for q in applicable}
 
-    # Invalid values (no silent coercion).
+    # Invalid values (no silent coercion). A non-string JSON value (list, object,
+    # number, null) is invalid too; it must not reach a set lookup, where an
+    # unhashable list/dict would raise TypeError instead of producing a report.
     for qid, val in answers.items():
-        if val not in VALID_ANSWERS:
+        if not _valid_answer(val):
             pf.errors.append(
                 f"`{qid}` = {val!r} is not a valid answer (must be yes / partial / no)."
             )
@@ -149,7 +162,7 @@ def preflight_answers(retailer, answers) -> Preflight:
         tripped = False
         for qid, _dim, _ret, gate_vals in qs:
             val = answers.get(qid)
-            answered = val in VALID_ANSWERS
+            answered = _valid_answer(val)
             if tripped:
                 continue  # dimension already gated upstream — not asked
             if not answered:
@@ -167,7 +180,7 @@ def preflight_answers(retailer, answers) -> Preflight:
                 tripped = True
 
     if not pf.blocked:
-        pf.answers = {q: v for q, v in answers.items() if v in VALID_ANSWERS}
+        pf.answers = {q: v for q, v in answers.items() if _valid_answer(v)}
     return pf
 
 
@@ -257,7 +270,7 @@ def _client_block(config, logo_uri, retailer, *, title, subtitle_html) -> str:
     <div class=ll-client>
       <div><span class=ll-k>Client</span> {esc(config.client_name)}</div>
       <div><span class=ll-k>Engagement</span> {esc(config.engagement_id)}</div>
-      <div><span class=ll-k>Target retailer</span> {esc(RETAILER_NAMES.get(retailer, retailer))}</div>
+      <div><span class=ll-k>Target retailer</span> {esc(_retailer_label(retailer))}</div>
       <div><span class=ll-k>As of</span> {esc(config.as_of_date.isoformat())}</div>
     </div>
     {subtitle_html}
@@ -356,7 +369,19 @@ def _readiness_report_html(config, retailer, pf: Preflight, provenance: Provenan
 def _read_input(input_path: str):
     raw = Path(input_path).read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
-    data = json.loads(raw.decode("utf-8-sig"))
+    # A file that can't be decoded, or isn't a JSON object, can't be scored: say
+    # why in the Data Readiness Report instead of raising a traceback.
+    shape_error = None
+    try:
+        data = json.loads(raw.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        data, shape_error = {}, f"The answer file is not valid UTF-8 JSON: {exc}."
+    if shape_error is None and not isinstance(data, dict):
+        shape_error = (
+            "The answer file must be a JSON object with `retailer` and `answers` "
+            f"(see INPUT-SPEC.md); got a top-level {type(data).__name__}."
+        )
+        data = {}
     retailer = data.get("retailer")
     answers = data.get("answers", {})
     ref = InputRef(
@@ -365,13 +390,17 @@ def _read_input(input_path: str):
         n_rows=len(answers) if isinstance(answers, dict) else 0,
         n_cols=1,
     )
-    return retailer, answers, ref
+    return retailer, answers, ref, shape_error
 
 
 def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False) -> dict:
     config = load_config(config_path)
-    retailer, answers, input_ref = _read_input(input_path)
-    pf = preflight_answers(retailer, answers)
+    retailer, answers, input_ref, shape_error = _read_input(input_path)
+    if shape_error:
+        pf = Preflight()
+        pf.errors.append(shape_error)
+    else:
+        pf = preflight_answers(retailer, answers)
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)

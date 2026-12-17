@@ -231,3 +231,50 @@ def test_question_bank_matches_questions_js():
         assert b_dim == dim, f"{qid}: dimension {b_dim} != {dim}"
         assert set(b_rets) == set(rets), f"{qid}: retailers {b_rets} != {rets}"
         assert set(b_gate) == set(gate), f"{qid}: gate values {b_gate} != {gate}"
+
+
+@pytest.mark.parametrize("bad", [["yes"], {"v": "yes"}, 1, None, True])
+def test_non_string_answer_value_is_blocked_not_crash(cfg, tmp_path, bad):
+    # A list/object/number/null answer must produce a Data Readiness Report
+    # naming the question, not a TypeError from a set lookup.
+    answers = dict(_FULL_WALMART, ff_otif_rate=bad)
+    src = _write_answers(tmp_path, "walmart", answers)
+    result = client_mode.run(cfg, src, str(tmp_path / "out"))
+    assert result["status"] == "blocked"
+    html = Path(result["readiness_report"]).read_text(encoding="utf-8")
+    assert "ff_otif_rate" in html and "is not a valid answer" in html
+
+
+@pytest.mark.parametrize("bad,label", [
+    (["walmart"], "(invalid)"), ({"name": "walmart"}, "(invalid)"), (7, "(invalid)"),
+    (None, "(missing)"),
+])
+def test_non_string_retailer_is_blocked_not_crash(cfg, tmp_path, bad, label):
+    src = _write_answers(tmp_path, bad, _FULL_WALMART)
+    result = client_mode.run(cfg, src, str(tmp_path / "out"))
+    assert result["status"] == "blocked"
+    html = Path(result["readiness_report"]).read_text(encoding="utf-8")
+    assert "`retailer` must be one of" in html
+    assert label in html                     # header label, never a raw repr
+
+
+@pytest.mark.parametrize("payload,kind", [
+    ('[{"retailer": "walmart"}]', "list"), ("5", "int"), ('"walmart"', "str"), ("null", "NoneType"),
+])
+def test_top_level_non_object_is_blocked_with_reason(cfg, tmp_path, payload, kind):
+    p = tmp_path / "answers.json"
+    p.write_text(payload, encoding="utf-8")
+    result = client_mode.run(cfg, str(p), str(tmp_path / "out"))
+    assert result["status"] == "blocked"
+    html = Path(result["readiness_report"]).read_text(encoding="utf-8")
+    assert f"got a top-level {kind}" in html
+
+
+@pytest.mark.parametrize("raw", [b'{"retailer": "walmart", ', b"\xff\xfe\x00garbage"])
+def test_unparseable_answer_file_is_blocked_not_crash(cfg, tmp_path, raw):
+    p = tmp_path / "answers.json"
+    p.write_bytes(raw)
+    result = client_mode.run(cfg, str(p), str(tmp_path / "out"))
+    assert result["status"] == "blocked"
+    html = Path(result["readiness_report"]).read_text(encoding="utf-8")
+    assert "not valid UTF-8 JSON" in html
