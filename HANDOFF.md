@@ -118,3 +118,15 @@ work.
 4. Cross-browser PDF check (Chrome/Safari/Firefox/Edge), open since v1.0.
 
 **Next:** Item 1 above.
+
+## 2026-12-20 19:49
+
+**What changed:** Cross-browser PDF check: Chrome 159 and Edge 159 export the same PDF; Firefox not installed here
+
+**Why:** OPEN-ITEMS #53. Walmart flow, 15 answers, built dist driven headless over CDP; the two PDFs match byte for byte apart from creation date and ID (3 pages, Playfair and Source Sans embedded).
+
+**State:** Found in both browsers (code, not browser): page 3 'Next Steps' heading overlaps the bottom of the Production Capacity card; the text layer keeps a 'Page N of ?' under each footer. Not fixed. Firefox and Safari unchecked.
+
+**Next:** Fix the heading overlap and the leftover 'of ?' text (OPEN-ITEMS #71).
+
+---
