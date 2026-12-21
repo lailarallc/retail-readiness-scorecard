@@ -130,3 +130,15 @@ work.
 **Next:** Fix the heading overlap and the leftover 'of ?' text (OPEN-ITEMS #71).
 
 ---
+
+## 2026-12-20 21:17
+
+**What changed:** PDF: Next Steps clear of the last card; no hidden 'Page N of ?' (OPEN-ITEMS 71, #9 f3aa98e)
+
+**Why:** The heading's top sat inside the last card, and placeholder footers stayed in the text layer under the real ones.
+
+**State:** 61 tests pass (2 new; the overlap test fails on the old spacing). dist rebuilt LF and re-copied to lailara-website (#92); live PDF checked: one footer per page, heading about 7 mm clear.
+
+**Next:** Nothing open in this repo. After the next release, re-copy dist to lailara-website again.
+
+---
