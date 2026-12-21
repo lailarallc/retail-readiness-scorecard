@@ -403,6 +403,8 @@ const DIMENSION_ENGAGEMENTS = {
 
 // ─── Section: Next Steps ─────────────────────────────────────────────────────
 
+const NEXT_STEPS_GAP = 7; // mm between the last card and the heading baseline
+
 function drawNextSteps(doc, y, scores, retailerLabel, brandName) {
   const redDims = DIMENSIONS.filter(d => scores[d]?.status === 'red');
   const seen = new Set();
@@ -413,6 +415,10 @@ function drawNextSteps(doc, y, scores, retailerLabel, brandName) {
       seen.add(item.url);
       return true;
     });
+
+  // The heading is drawn at its baseline; leave room for its ascent above
+  // the last card (it overlapped the card bottom by about 1.5 mm).
+  y += NEXT_STEPS_GAP;
 
   const estimatedH = 20 + Math.max(dedupedLinks.length, 1) * 12 + 20;
   if (y + estimatedH > PAGE_H - MARGIN_B - 15) {
@@ -475,6 +481,20 @@ function drawNextSteps(doc, y, scores, retailerLabel, brandName) {
  * @param {Object} scores — map of dimension → { status, numeric, findings, fix, hardGate? }
  */
 export function exportPdf(brandName, retailer, scores) {
+  const { doc, fileName } = buildPdf(brandName, retailer, scores);
+  doc.save(fileName);
+}
+
+/**
+ * Lay out the scorecard PDF and return it unsaved. `doc` is injectable so a
+ * test can record what is drawn.
+ */
+export function buildPdf(
+  brandName,
+  retailer,
+  scores,
+  doc = new jsPDF({ unit: 'mm', format: 'letter', orientation: 'portrait' }),
+) {
   const retailerLabel = RETAILERS[retailer]?.name ?? retailer;
   const dateStr = new Date().toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric',
@@ -482,7 +502,6 @@ export function exportPdf(brandName, retailer, scores) {
   const safeName = (brandName || 'brand').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const fileName = `retail-readiness-${safeName}.pdf`;
 
-  const doc = new jsPDF({ unit: 'mm', format: 'letter', orientation: 'portrait' });
   registerFonts(doc);
 
   // Page 1
@@ -506,17 +525,11 @@ export function exportPdf(brandName, retailer, scores) {
     return (WEIGHTS[b] ?? 0) - (WEIGHTS[a] ?? 0);
   });
 
-  let pageNum = 1;
-  const totalPages = 2; // rough estimate; updated post-render if needed
-
-  addFooter(doc, pageNum, '?', retailerLabel, brandName);
-
   for (const dim of sortedDims) {
     const newY = drawDimensionCard(doc, y, dim, scores[dim] ?? { status: 'green', numeric: 0, findings: [], fix: '' }, y);
     if (newY === null) {
       // Need a new page
       addPage(doc);
-      pageNum++;
       y = MARGIN_T;
 
       // Re-add header on continuation pages (minimal)
@@ -528,8 +541,6 @@ export function exportPdf(brandName, retailer, scores) {
       doc.text(`${brandName}  ·  ${retailerLabel} Readiness`, MARGIN_L + 12, y);
       y += 8;
 
-      addFooter(doc, pageNum, '?', retailerLabel, brandName);
-
       const retryY = drawDimensionCard(doc, y, dim, scores[dim], y);
       y = retryY ?? y + 20;
     } else {
@@ -540,13 +551,13 @@ export function exportPdf(brandName, retailer, scores) {
   // Next Steps section
   y = drawNextSteps(doc, y, scores, retailerLabel, brandName);
 
-  // Update page numbers now we know the count
+  // Footers last, once the page count is known. Drawing a placeholder
+  // first left "Page N of ?" in the text layer under the real footer.
   const finalPageCount = doc.internal.getNumberOfPages();
   for (let p = 1; p <= finalPageCount; p++) {
     doc.setPage(p);
-    // Redraw footer with correct totals
     addFooter(doc, p, finalPageCount, retailerLabel, brandName);
   }
 
-  doc.save(fileName);
+  return { doc, fileName };
 }
