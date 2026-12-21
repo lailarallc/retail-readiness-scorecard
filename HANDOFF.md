@@ -142,3 +142,15 @@ work.
 **Next:** Nothing open in this repo. After the next release, re-copy dist to lailara-website again.
 
 ---
+
+## 2026-12-20 21:45
+
+**Started from:** OPEN-ITEMS batch 2 (owner-approved rulings 5-24, then 71 and 35), split with a parallel session.
+
+**Did:** Item 71: #9 f3aa98e. Next Steps gets a 7 mm gap above its heading; footers are drawn once, after the page count is known (no hidden "Page N of ?"). `buildPdf()` returns the unsaved doc so `src/ui/pdf.test.js` can record the layout. dist rebuilt, LF. Item 22: copied to lailara-website (#92), deployed, live PDF checked from a real run on lailarallc.com. Same session, other repos: 10, 11, 17, 18, 20, 24, 35 (each repo's HANDOFF has its /log).
+
+**State:** 61 tests green. Live /tools copy equals the dist build (apart from Cloudflare's injected script). Cross-browser PDF check still open (Out of scope).
+
+**Next:** Nothing open from this batch here. After the next scorecard release, re-copy dist to lailara-website and compare live with the DECISIONS 2026-12-20 method.
+
+---
