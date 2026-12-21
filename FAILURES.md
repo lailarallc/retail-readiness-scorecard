@@ -126,3 +126,31 @@ quarto" or "scope, scrollytelling, decoration"]
 **Status:** Resolved
 
 **Tags:** windows, crlf, autocrlf, dist, vite, line-endings
+
+### 2026-12-20 — The first overlap test passed with the bug still in
+
+**Attempted:** A layout test for the Next Steps overlap, run on the no-answers Walmart profile.
+
+**Why it didn't work:** In that profile Next Steps starts a new page, so no card sits above it and the test passed at the old spacing. Found only by setting the new gap back to 0 and watching the test still pass.
+
+**What we tried instead:** The all-ready Walmart profile, where Next Steps follows the last card on page 2. That test fails at gap 0 and passes at 7.
+
+**Status:** Resolved
+
+**Tags:** pdf, jspdf, testing, layout, mutation-check
+
+---
+
+### 2026-12-20 — The rebuilt dist carried 25 CRs, one of them doubled
+
+**Attempted:** `npm run build` in a Windows worktree (core.autocrlf=true).
+
+**Why it didn't work:** index.html is checked out CRLF, so the HTML shell lines came out CRLF, and the `<title>` line came out `\r\r\n`. A CRLF to LF replace left one stray CR. Same cause as DECISIONS 2026-12-16.
+
+**What we tried instead:** Removed every CR from the built file before committing; the committed blob has 0 CRs and its diff is code only.
+
+**Status:** Resolved
+
+**Tags:** dist, line-endings, crlf, build, windows
+
+---

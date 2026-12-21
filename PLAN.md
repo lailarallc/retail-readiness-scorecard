@@ -20,7 +20,7 @@ session. For session-by-session state, see HANDOFF.md.
 
 **Out of scope:**
 - Cross-browser PDF check (Chrome/Safari/Firefox/Edge): needs real browsers; still open from v1.0.
-- Rebuilding the tracked dist/ and re-copying it to lailara-website: do at the next release from CI or an LF checkout (DECISIONS 2026-12-16).
+- ~~Rebuilding the tracked dist/ and re-copying it to lailara-website: do at the next release from CI or an LF checkout (DECISIONS 2026-12-16).~~ Done 2026-12-20 (#9, lailara-website#92).
 - client-mode.yml stale repo URL / version comment: re-copy from engagement-template (owner, Needs you).
 - `--json` stdout for client mode (agent-native gap from review; pre-existing, no current caller).
 

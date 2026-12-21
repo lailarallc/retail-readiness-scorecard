@@ -106,6 +106,11 @@ Each entry:
 - **Cross-browser PDF check not run.** It needs real Safari/Firefox/Edge sessions; left open in PLAN.md.
 - **_retailer_label kept as a helper.** Review flagged it as single-use (P3, advisory). It is called by real code on the blocked path and keeps the hash-safety comment in one place; inlining buys nothing.
 
+### 2026-12-20 — Check the live copy byte for byte up to Cloudflare's injected script; test PDF layout through buildPdf
+- **Why:** lailarallc.com's edge adds a bot-check `<script>` before `</body>`, so a whole-file hash of the live /tools copy never equals the build. On 2026-12-20 the two matched byte for byte up to that point, which proves the deploy. The PDF had no tests until `buildPdf()` began returning the document, which let a test record what each page draws.
+- **Scope:** verifying the re-copy (DECISIONS 2026-09-24); `src/ui/pdf.js`, `src/ui/pdf.test.js`.
+- **Do not:** treat a hash mismatch on the live file as a failed deploy before diffing it; test heading spacing on a profile where the heading starts a new page (it cannot overlap there).
+
 ## Writing & Voice
 
 [Voice, style, terminology decisions specific to this project]
