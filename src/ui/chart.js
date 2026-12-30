@@ -12,14 +12,14 @@ import { DIMENSIONS, DIMENSION_LABELS, DIMENSION_WEIGHTS } from '../engine/scori
 const BAR_FILL = {
   red:    '#8e0b07',  // Red-20
   yellow: '#d4a518',  // New York-45 (amber)
-  green:  '#158f75',  // Hong Kong-35
+  green:  '#00775a',  // Hong Kong-35
 };
 
 // Status is carried in the percentage label ink (higher-contrast steps).
 const STATUS_INK = {
   red:    '#8e0b07',  // Red-20 — unified with the bar red (was #cc100a)
   yellow: '#a88312',  // New York-35 (dark gold)
-  green:  '#158f75',  // Hong Kong-35
+  green:  '#00775a',  // Hong Kong-35
 };
 
 const LABEL_COL_W = 178;  // px — dimension label area
