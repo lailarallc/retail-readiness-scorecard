@@ -39,14 +39,14 @@ const COLOR_CANVAS     = [245, 243, 238];
 const COLOR_GRIDLINE   = [217, 217, 217];
 const COLOR_TEXT_SEC   = [89,  89,  89];
 const COLOR_RED        = [204, 16,  10];  // Red-42 — ink only (text, 1px rules)
-const COLOR_YELLOW     = [168, 131, 18];  // New York-35 amber — ink (not darkgoldenrod)
+const COLOR_YELLOW     = [12, 110, 173];  // Sky-40: ink for the middle status
 const COLOR_GREEN      = [0,  119, 90];
-const COLOR_DARK_BG    = [26,  26,  26];
+const COLOR_DARK_BG    = [18,  35,  29];
 const COLOR_WHITE      = [255, 255, 255];
 
 // Data/bar fills — brand red is never a fill (Lailara design system).
 const COLOR_RED_FILL    = [142, 11,  7];   // Red-20
-const COLOR_YELLOW_FILL = [212, 165, 24];  // New York-45 (amber)
+const COLOR_YELLOW_FILL = [58, 143, 208];  // Sky-55
 
 // Ink map — status carried in text, badges, and 1px rules.
 const STATUS_COLORS = {
@@ -62,7 +62,7 @@ const STATUS_FILL = {
   green:  COLOR_GREEN,
 };
 
-const STATUS_LABELS = { red: 'Red', yellow: 'Yellow', green: 'Green' };
+const STATUS_LABELS = { red: 'Not ready', yellow: 'Partial', green: 'Ready' };
 
 // ─── Font setup ──────────────────────────────────────────────────────────────
 
@@ -295,7 +295,7 @@ function drawBarChart(doc, y, scores) {
   // Chart footnote
   sans(doc, 7);
   color(doc, COLOR_TEXT_SEC);
-  doc.text('Red <30 · Yellow 30-69 · Green ≥70. Fulfillment thresholds vary by retailer. Scores weighted by requirement severity.', MARGIN_L, y);
+  doc.text('Not ready <30 · Partial 30-69 · Ready ≥70. Fulfillment thresholds vary by retailer. Scores weighted by requirement severity.', MARGIN_L, y);
   y += 3.5;
   doc.text('A launch-blocking gap (missing FSMA 204, non-compliant labels, direct-thermal) can cap or fail a dimension regardless of score.', MARGIN_L, y);
   y += 7;
@@ -441,7 +441,7 @@ function drawNextSteps(doc, y, scores, retailerLabel, brandName) {
   if (dedupedLinks.length > 0) {
     sans(doc, 9);
     color(doc, COLOR_TEXT_SEC);
-    y = wrappedText(doc, 'Each Red dimension has a scoped engagement that addresses it:', MARGIN_L, y, CONTENT_W, 4.5);
+    y = wrappedText(doc, 'Each dimension marked Not ready has a scoped engagement that addresses it:', MARGIN_L, y, CONTENT_W, 4.5);
     y += 3;
 
     dedupedLinks.forEach(item => {
@@ -461,7 +461,7 @@ function drawNextSteps(doc, y, scores, retailerLabel, brandName) {
   } else {
     sans(doc, 9);
     color(doc, COLOR_TEXT_SEC);
-    y = wrappedText(doc, 'No Red dimensions: ahead of most brands at this stage. Visit lailarallc.com/contact to discuss tightening the remaining gaps.', MARGIN_L, y, CONTENT_W, 4.5);
+    y = wrappedText(doc, 'No dimension is Not ready: ahead of most brands at this stage. Visit lailarallc.com/contact to discuss tightening the remaining gaps.', MARGIN_L, y, CONTENT_W, 4.5);
   }
 
   y += 6;
