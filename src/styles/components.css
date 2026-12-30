@@ -315,7 +315,7 @@
 }
 
 .status-badge.red    { background: rgba(142,11,7,0.1);     color: var(--status-red); }
-.status-badge.yellow { background: rgba(168,131,18,0.1);   color: var(--status-yellow); }
+.status-badge.yellow { background: rgba(12,110,173,0.1);   color: var(--status-yellow); }
 .status-badge.green  { background: rgba(0,119,90,0.1);   color: var(--status-green); }
 
 

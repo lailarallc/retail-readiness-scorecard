@@ -52,8 +52,8 @@ export function renderIntro() {
     <h1 class="screen-title">Are you ready for the buyer's call?</h1>
     <p class="screen-subtitle">
       A launch-readiness diagnostic for specialty food brands heading into Walmart, Costco,
-      or Whole Foods. Answer 12-18 questions and get a Red / Yellow / Green scorecard across
-      eight operational dimensions, plus a one-page PDF showing which launch requirements
+      or Whole Foods. Answer 12-18 questions and get a scorecard that marks each of
+      eight operational dimensions Ready, Partial or Not ready, plus a one-page PDF showing which launch requirements
       you meet, which you don't, and what to fix first.
     </p>
     <div style="margin-bottom: 20px;">
@@ -189,7 +189,7 @@ export function renderQuestion(question, flowState, retailer, brandName) {
 
 // ─── Results screen ──────────────────────────────────────────────────────────
 
-const STATUS_LABELS = { red: 'Red', yellow: 'Yellow', green: 'Green' };
+const STATUS_LABELS = { red: 'Not ready', yellow: 'Partial', green: 'Ready' };
 
 // Absolute URLs — the scorecard is downloaded and opened as a local file, where
 // relative paths (/work/…) would resolve to file:// and 404.
@@ -266,7 +266,7 @@ export function renderResults(brandName, retailer, scores) {
       </div>
       <p style="font-size: 11px; color: var(--text-secondary); font-style: italic; margin-top: 6px; padding: 0 4px;">
         Scores weighted by retailer requirement severity.
-        Red &lt;30 · Yellow 30-69 · Green ≥70. Fulfillment thresholds vary by retailer.
+        Not ready &lt;30 · Partial 30-69 · Ready ≥70. Fulfillment thresholds vary by retailer.
         A launch-blocking gap (e.g. missing FSMA 204, non-compliant labels, direct-thermal printing)
         can cap or fail a dimension regardless of its score.
       </p>
@@ -357,7 +357,7 @@ export function renderResults(brandName, retailer, scores) {
       <div class="results-section" style="margin-top: 32px;">
         <h2 class="results-section-title">Next Steps</h2>
         <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 12px;">
-          Each Red dimension has a scoped engagement that addresses it. These are the ones that matter for your launch.
+          Each dimension marked Not ready has a scoped engagement that addresses it. These are the ones that matter for your launch.
         </p>
         <ul style="list-style: none; padding: 0; margin: 0;">${linkItems}</ul>
       </div>
@@ -367,8 +367,8 @@ export function renderResults(brandName, retailer, scores) {
       <div class="results-section" style="margin-top: 32px;">
         <h2 class="results-section-title">Looking Good</h2>
         <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 12px;">
-          No Red dimensions. You're ahead of most brands at this stage. If you want a second
-          opinion on the Yellows or help tightening the gaps before the buyer's call:
+          No dimension is Not ready. You're ahead of most brands at this stage. If you want a second
+          opinion on the Partial ones or help tightening the gaps before the buyer's call:
         </p>
         <a href="${LAILARA_BASE}/contact" target="_blank" rel="noopener"
            style="display: inline-block; padding: 8px 20px; background: var(--accent, #1f2e7a);

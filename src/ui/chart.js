@@ -11,14 +11,14 @@ import { DIMENSIONS, DIMENSION_LABELS, DIMENSION_WEIGHTS } from '../engine/scori
 // amber — not darkgoldenrod.
 const BAR_FILL = {
   red:    '#8e0b07',  // Red-20
-  yellow: '#d4a518',  // New York-45 (amber)
+  yellow: '#3a8fd0',  // Sky-55
   green:  '#00775a',  // Hong Kong-35
 };
 
 // Status is carried in the percentage label ink (higher-contrast steps).
 const STATUS_INK = {
   red:    '#8e0b07',  // Red-20 — unified with the bar red (was #cc100a)
-  yellow: '#a88312',  // New York-35 (dark gold)
+  yellow: '#0c6ead',  // Sky-40
   green:  '#00775a',  // Hong Kong-35
 };
 
