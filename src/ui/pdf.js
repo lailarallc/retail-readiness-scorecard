@@ -15,7 +15,7 @@
 import { jsPDF } from 'jspdf';
 
 // Vite inlines these as base64 strings at build time
-import playfair700   from '../fonts/playfair-700.ttf?base64';
+import serif600      from '../fonts/source-serif4-600.ttf?base64';
 import sourceSans400 from '../fonts/source-sans3-400.ttf?base64';
 import sourceSans600 from '../fonts/source-sans3-600.ttf?base64';
 
@@ -40,7 +40,7 @@ const COLOR_GRIDLINE   = [217, 217, 217];
 const COLOR_TEXT_SEC   = [89,  89,  89];
 const COLOR_RED        = [204, 16,  10];  // Red-42 — ink only (text, 1px rules)
 const COLOR_YELLOW     = [168, 131, 18];  // New York-35 amber — ink (not darkgoldenrod)
-const COLOR_GREEN      = [21,  143, 117];
+const COLOR_GREEN      = [0,  119, 90];
 const COLOR_DARK_BG    = [26,  26,  26];
 const COLOR_WHITE      = [255, 255, 255];
 
@@ -70,10 +70,10 @@ let fontsRegistered = false;
 
 function registerFonts(doc) {
   if (fontsRegistered) return;
-  doc.addFileToVFS('playfair-700.ttf',    playfair700);
+  doc.addFileToVFS('source-serif4-600.ttf', serif600);
   doc.addFileToVFS('sourcesans-400.ttf',  sourceSans400);
   doc.addFileToVFS('sourcesans-600.ttf',  sourceSans600);
-  doc.addFont('playfair-700.ttf',   'Playfair', 'bold');
+  doc.addFont('source-serif4-600.ttf', 'SourceSerif', 'bold');
   doc.addFont('sourcesans-400.ttf', 'SourceSans', 'normal');
   doc.addFont('sourcesans-600.ttf', 'SourceSans', 'bold');
   fontsRegistered = true;
@@ -82,7 +82,7 @@ function registerFonts(doc) {
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function serif(doc, size) {
-  doc.setFont('Playfair', 'bold');
+  doc.setFont('SourceSerif', 'bold');
   doc.setFontSize(size);
 }
 

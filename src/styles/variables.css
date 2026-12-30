@@ -15,7 +15,7 @@
   --status-red: #cc100a;
   --status-red-fill: #8e0b07; /* Red-20 — for FILLS (chips, tints); --status-red stays ink-only */
   --status-yellow: #a88312; /* New York-35 (amber) — replaces off-palette darkgoldenrod */
-  --status-green: #158f75;
+  --status-green: #00775a;
 
   /* Dark callout card */
   --card-dark-bg: #1a1a1a;
@@ -27,7 +27,7 @@
 
   /* Design tokens */
   --radius: 2px;
-  --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --sans: 'Source Sans 3', 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --content-max: 900px;
   --section-gap: 60px;
